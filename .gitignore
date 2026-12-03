@@ -9,6 +9,7 @@ lerna-debug.log*
 
 # Output directories and files
 node_modules
+coverage
 output
 
 # Editor directories and files

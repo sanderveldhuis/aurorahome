@@ -60,8 +60,9 @@ Running `npm run` provides the full listing, but here are a few common tasks you
 
 ```
 npm run build # Build the project into output.
-npm run clean # Delete the built project and/or tests.
+npm run clean # Delete the output project.
 npm run test  # Run the tests.
+npm run lint  # Runs oxlint on the AuroraHome sources.
 ```
 
 ## Contributing bug fixes
