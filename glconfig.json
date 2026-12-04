@@ -1,2 +1,8 @@
 {
+  "ports": {
+    "proxy": 13001,
+    "api": 13002,
+    "websocket": 13003
+  },
+  "packages": ["mariadb-server"]
 }
