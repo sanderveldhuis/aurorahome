@@ -1,0 +1,29 @@
+/var/log/aurorahome/gateway.access.log
+/var/log/aurorahome/gateway.error.log
+/var/log/aurorahome/proxy.access.log
+/var/log/aurorahome/proxy.error.log {
+    daily
+    missingok
+    rotate 14
+    compress
+    delaycompress
+    notifempty
+    create 0640 www-data adm
+    sharedscripts
+    postrotate
+        invoke-rc.d nginx rotate >/dev/null 2>&1
+    endscript
+}
+
+/var/log/aurorahome/workers.log
+/var/log/aurorahome/api.log
+/var/log/aurorahome/websockets.log {
+    weekly
+    missingok
+    rotate 12
+    compress
+    delaycompress
+    notifempty
+    maxsize 500M
+    copytruncate
+}
