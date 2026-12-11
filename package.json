@@ -37,7 +37,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.2",
-    "dprint": "^0.66.1",
+    "dprint": "^0.66.2",
     "glidelite": "github:sanderveldhuis/glidelite#next",
     "oxlint": "^1.96.0",
     "vitest": "^5.1.2"
