@@ -4,5 +4,65 @@
     "api": 13002,
     "websocket": 13003
   },
-  "packages": ["mariadb-server"]
+  "packages": ["mariadb-server"],
+  "postinstall": "./scripts/postinstall.sh",
+  "mainFuse": 25,
+  "meter": {
+    "source": "simulated",
+    "host": "192.168.1.60",
+    "port": 23,
+    "reconnectMs": 5000
+  },
+  "groups": {
+    "source": "simulated",
+    "pollMs": 2000,
+    "list": [
+      { "id": "g1", "name": "Kitchen", "phase": "L1", "role": "consumer", "profile": "kitchen", "device": { "type": "shelly-em1", "host": "192.168.1.71", "channel": 0 } },
+      { "id": "g2", "name": "Living room", "phase": "L2", "role": "consumer", "profile": "living", "device": { "type": "shelly-em1", "host": "192.168.1.71", "channel": 1 } },
+      { "id": "g3", "name": "Airco", "phase": "L3", "role": "consumer", "profile": "airco", "device": { "type": "shelly-em1", "host": "192.168.1.71", "channel": 2 } },
+      { "id": "g4", "name": "Laundry", "phase": "L1", "role": "consumer", "profile": "laundry", "device": { "type": "shelly-switch", "host": "192.168.1.72", "channel": 0 } },
+      { "id": "g5", "name": "Floor heating", "phase": "L2", "role": "consumer", "profile": "heating", "alwaysOn": true, "device": { "type": "shelly-switch", "host": "192.168.1.72", "channel": 1 } },
+      { "id": "ev", "name": "EV charger", "phase": "3P", "role": "consumer", "profile": "ev", "device": { "type": "shelly-em", "host": "192.168.1.73", "channel": 0 } },
+      { "id": "pv", "name": "Solar", "phase": "3P", "role": "producer", "profile": "solar", "device": { "type": "shelly-em", "host": "192.168.1.74", "channel": 0 } }
+    ]
+  },
+  "presence": {
+    "source": "unifi",
+    "pollMs": 15000,
+    "awayAfterSec": 600,
+    "controller": {
+      "url": "https://192.168.0.1",
+      "site": "default",
+      "allowSelfSigned": true
+    },
+    "persons": [
+      { "name": "Adam", "devices": ["3e:6b:cb:c6:9c:80"] },
+      { "name": "Eve", "devices": ["aa:bb:cc:00:00:02"] }
+    ]
+  },
+  "climate": {
+    "source": "simulated",
+    "pollMs": 900000,
+    "rooms": [
+      { "id": "living", "name": "Living room", "profile": "living", "sensor": { "host": "192.168.1.81" } },
+      { "id": "kitchen", "name": "Kitchen", "profile": "kitchen", "sensor": { "host": "192.168.1.82" } },
+      { "id": "bedroom", "name": "Bedroom", "profile": "bedroom", "sensor": { "host": "192.168.1.83" } },
+      { "id": "bathroom", "name": "Bathroom", "profile": "bathroom", "sensor": { "host": "192.168.1.84" } },
+      { "id": "office", "name": "Office", "profile": "office", "sensor": { "host": "192.168.1.85" } }
+    ]
+  },
+  "recorder": {
+    "enabled": false,
+    "host": "localhost",
+    "port": 3306,
+    "database": "aurorahome",
+    "user": "aurorahome",
+    "sampleSeconds": 10,
+    "rawRetentionDays": 90
+  },
+  "alerts": {
+    "standbyW": 60,
+    "unaccountedW": 250,
+    "surplusW": 1500
+  }
 }
