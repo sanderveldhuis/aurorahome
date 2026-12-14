@@ -1,5 +1,6 @@
 /*
  * Determines who is home from the phones connected to the network.
+ * Requires the unifi API key to be created only on the local device, not on the online UI.
  */
 'glc service';
 
