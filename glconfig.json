@@ -2,10 +2,21 @@
   "ports": {
     "proxy": 13001,
     "api": 13002,
-    "websocket": 13003
+    "websocket": 13003,
+    "stream": 13004
   },
-  "packages": ["mariadb-server"],
+  "packages": [
+    "mariadb-server",
+    "chromium",
+    "chromium-codecs-ffmpeg"
+  ],
   "postinstall": "./scripts/postinstall.sh",
+  "stream": {
+    "intervalMs": 100,
+    "displayWidth": 1024,
+    "displayHeight": 600,
+    "jpegQuality": 100
+  },
   "mainFuse": 25,
   "meter": {
     "source": "simulated",
