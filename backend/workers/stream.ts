@@ -33,9 +33,11 @@ import {
  */
 class Stream {
   _server: WebSocketServer | undefined;
+  _clients = new WeakMap<WebSocket, { sendConfig: boolean; sendFrames: boolean; }>();
   _browser: Browser | undefined;
   _page: Page | undefined;
-  _timer: NodeJS.Timeout | undefined;
+  _configTimer: NodeJS.Timeout | undefined;
+  _frameTimer: NodeJS.Timeout | undefined;
   _isCapturing = false;
 
   /**
@@ -77,8 +79,11 @@ class Stream {
       this._handleConnection(ws);
     });
 
-    // Start sending frames at regular intervals to all connected clients
-    this._timer = setInterval(async () => {
+    // Start sending at regular intervals to all connected clients
+    this._configTimer = setInterval(async () => {
+      this._sendConfig();
+    }, 1000);
+    this._frameTimer = setInterval(async () => {
       this._sendFrame();
     }, interval);
 
@@ -90,8 +95,9 @@ class Stream {
    * @details the stream should not be used anymore after being stopped
    */
   stop(): void {
-    // Stop timer
-    clearInterval(this._timer);
+    // Stop timers
+    clearInterval(this._frameTimer);
+    clearInterval(this._configTimer);
 
     // Close clients and server
     this._server?.clients.forEach(client => {
@@ -113,8 +119,15 @@ class Stream {
   _handleConnection(ws: WebSocket): void {
     log.stream.info(`Client connected (${this._server?.clients.size})`);
 
-    ws.on('close', () => log.stream.info(`Client disconnected (${this._server?.clients.size})`));
-    ws.on('error', err => log.stream.error('Unexpected error in client:', err instanceof Error ? err.message : 'unknown error'));
+    // Register handlers
+    ws.on('close', () => {
+      log.stream.info(`Client disconnected (${this._server?.clients.size})`);
+      this._clients.delete(ws);
+    });
+    ws.on('error', err => {
+      log.stream.error('Unexpected error in client:', err instanceof Error ? err.message : 'unknown error');
+      this._clients.delete(ws);
+    });
     ws.on('message', async message => {
       try {
         const data = JSON.parse(message.toString());
@@ -126,9 +139,34 @@ class Stream {
           log.stream.debug(`Touch received at (${data.x}, ${data.y})`);
           await this._page?.mouse.click(data.x, data.y);
         }
+        else if (
+          'type' in data && data.type === 'config' &&
+          'ack' in data && data.ack === 1
+        ) {
+          log.stream.debug('Config acknowledgment received');
+          this._clients.get(ws)!.sendConfig = false;
+          this._clients.get(ws)!.sendFrames = true;
+        }
       }
       catch (err) {
         log.stream.error('Invalid message from client:', err instanceof Error ? err.message : 'unknown error');
+      }
+    });
+
+    // Enable sending configuration updates to the client
+    this._clients.set(ws, { sendConfig: true, sendFrames: false });
+  }
+
+  /**
+   * Sends a configuration updates to all connected clients.
+   * @returns A promise that resolves when the frame has been sent to all clients
+   */
+  async _sendConfig(): Promise<void> {
+    // Send configuration updates to all connected displays. Skip a display that already acknowledged the configuration
+    this._server?.clients.forEach(client => {
+      if (client.readyState === WebSocket.OPEN && client.bufferedAmount === 0 && this._clients.get(client)?.sendConfig) {
+        // TODO: get config value via IPC from configuration manager
+        client.send('{"type":"config","brightness":50}', { binary: true });
       }
     });
   }
@@ -160,8 +198,8 @@ class Stream {
       // Send binary JPEG frame to all connected displays. Skip a display that is still
       // receiving the previous frame, so a slow network doesn't build up a growing delay.
       this._server?.clients.forEach(client => {
-        if (client.readyState === WebSocket.OPEN && client.bufferedAmount === 0) {
-          client.send(jpegBuffer);
+        if (client.readyState === WebSocket.OPEN && client.bufferedAmount === 0 && this._clients.get(client)?.sendFrames) {
+          client.send(jpegBuffer, { binary: true });
         }
       });
     }
