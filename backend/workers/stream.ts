@@ -3,12 +3,20 @@
  * Intentionally as worker and not via the live WebSocket as this might take significant CPU and network resources.
  *
  * Usage example in a browser environment:
- * const ws = new WebSocket('http://localhost:13004/');
- * ws.onmessage = (data) => {
- *   var img = document.createElement('img');
- *   img.src = URL.createObjectURL(event.data);
- *   document.body.innerHTML = '';
- *   document.body.appendChild(img);
+ * const ws = new WebSocket('http://localhost:9004/');
+ * ws.onmessage = async (event) => {
+ *   try {
+ *     // Handle configuration update
+ *     const json = JSON.parse(await event.data.text());
+ *     console.log('Config:', json);
+ *     ws.send('{"type":"config","ack":1}');
+ *   } catch {
+ *     // Handle frame
+ *     var img = document.createElement('img');
+ *     img.src = URL.createObjectURL(event.data);
+ *     document.body.innerHTML = '';
+ *     document.body.appendChild(img);
+ *   }
  * };
  */
 'glc service';
@@ -165,7 +173,7 @@ class Stream {
     // Send configuration updates to all connected displays. Skip a display that already acknowledged the configuration
     this._server?.clients.forEach(client => {
       if (client.readyState === WebSocket.OPEN && client.bufferedAmount === 0 && this._clients.get(client)?.sendConfig) {
-        // TODO: get config value via IPC from configuration manager
+        // TODO: get config value via IPC from configuration manager, when updating this value ensure to keep the sendFrame on true
         client.send('{"type":"config","brightness":50}', { binary: true });
       }
     });
