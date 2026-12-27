@@ -17,6 +17,19 @@
     "displayHeight": 600,
     "jpegQuality": 100
   },
+  "presence": {
+    "source": "simulated",
+    "intervalMs": 15000,
+    "awayAfterSec": 120,
+    "unifi": {
+      "url": "https://192.168.0.1",
+      "site": "default"
+    },
+    "persons": [
+      { "name": "Adam", "devices": ["aa:bb:cc:00:00:01"] },
+      { "name": "Eve", "devices": ["aa:bb:cc:00:00:02"] }
+    ]
+  },
   "mainFuse": 25,
   "meter": {
     "source": "simulated",
@@ -35,20 +48,6 @@
       { "id": "g5", "name": "Floor heating", "phase": "L2", "role": "consumer", "profile": "heating", "alwaysOn": true, "device": { "type": "shelly-switch", "host": "192.168.1.72", "channel": 1 } },
       { "id": "ev", "name": "EV charger", "phase": "3P", "role": "consumer", "profile": "ev", "device": { "type": "shelly-em", "host": "192.168.1.73", "channel": 0 } },
       { "id": "pv", "name": "Solar", "phase": "3P", "role": "producer", "profile": "solar", "device": { "type": "shelly-em", "host": "192.168.1.74", "channel": 0 } }
-    ]
-  },
-  "presence": {
-    "source": "unifi",
-    "pollMs": 15000,
-    "awayAfterSec": 600,
-    "controller": {
-      "url": "https://192.168.0.1",
-      "site": "default",
-      "allowSelfSigned": true
-    },
-    "persons": [
-      { "name": "Adam", "devices": ["3e:6b:cb:c6:9c:80"] },
-      { "name": "Eve", "devices": ["aa:bb:cc:00:00:02"] }
     ]
   },
   "climate": {

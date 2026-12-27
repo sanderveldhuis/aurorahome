@@ -1,8 +1,8 @@
 import express from 'express';
 import { glconfig } from 'glidelite/backend';
 import { type GroupConfig } from '../../../shared/energy.ts';
-import { type PresenceConfig } from '../../../shared/presence.ts';
 import { type HouseMsg } from '../../../shared/types.ts';
+import { type PresenceConfig } from '../../workers/presence/types.ts';
 
 const groups = (glconfig.groups?.list ?? []) as GroupConfig[];
 const presence = glconfig.presence as PresenceConfig | undefined;

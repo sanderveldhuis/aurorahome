@@ -1,10 +1,6 @@
 import { type RoomConfig } from './climate.ts';
 import { signTelegram } from './dsmr.ts';
 import { type GroupConfig } from './energy.ts';
-import {
-  type PresenceConfig,
-  type WifiClient
-} from './presence.ts';
 
 /**
  * Deterministic household simulation: every value is a pure function of time, so separately running workers
@@ -172,23 +168,4 @@ export function simulateRoomClimate(room: RoomConfig, t: number): { temperatureC
     temperatureC: Math.round((temperature + drift * 0.8) * 10) / 10,
     humidity: Math.round(Math.min(95, Math.max(20, humidity + drift * 5)))
   };
-}
-
-/** Simulated UniFi client list: each configured person follows a daily routine of work, errands and evenings out */
-export function simulateWifiClients(config: PresenceConfig, t: number): WifiClient[] {
-  const day = new Date(t).getDay();
-  const weekend = day === 0 || day === 6;
-  const h = localHour(t);
-
-  return config.persons.flatMap((person, index) => {
-    // Shift each person's routine a little so they do not move in lockstep
-    const ph = (h + 24 - index * 0.75) % 24;
-    const away = weekend
-      ? between(ph, 10.5, 12) || (index % 2 === 1 && between(ph, 14, 17))
-      : between(ph, 8.25, index % 2 === 0 ? 17.5 : 14.5) || (day === 3 && between(ph, 19.5, 21.5));
-    if (away || person.devices.length === 0) {
-      return [];
-    }
-    return [{ mac: person.devices[0], lastSeen: Math.floor(t / 1000) - 5 }];
-  });
 }
