@@ -1,0 +1,12 @@
+@reboot root node /opt/aurorahome/backend/workers/climate.js >> /var/log/aurorahome/workers.log &
+* * * * * root ps aux | grep -v grep | grep -c "node /opt/aurorahome/backend/workers/climate.js" || node /opt/aurorahome/backend/workers/climate.js >> /var/log/aurorahome/workers.log &
+@reboot root node /opt/aurorahome/backend/workers/groups.js >> /var/log/aurorahome/workers.log &
+* * * * * root ps aux | grep -v grep | grep -c "node /opt/aurorahome/backend/workers/groups.js" || node /opt/aurorahome/backend/workers/groups.js >> /var/log/aurorahome/workers.log &
+@reboot root node /opt/aurorahome/backend/workers/meter.js >> /var/log/aurorahome/workers.log &
+* * * * * root ps aux | grep -v grep | grep -c "node /opt/aurorahome/backend/workers/meter.js" || node /opt/aurorahome/backend/workers/meter.js >> /var/log/aurorahome/workers.log &
+@reboot root node /opt/aurorahome/backend/workers/recorder.js >> /var/log/aurorahome/workers.log &
+* * * * * root ps aux | grep -v grep | grep -c "node /opt/aurorahome/backend/workers/recorder.js" || node /opt/aurorahome/backend/workers/recorder.js >> /var/log/aurorahome/workers.log &
+@reboot root node /opt/aurorahome/backend/workers/stream.js >> /var/log/aurorahome/workers.log &
+* * * * * root ps aux | grep -v grep | grep -c "node /opt/aurorahome/backend/workers/stream.js" || node /opt/aurorahome/backend/workers/stream.js >> /var/log/aurorahome/workers.log &
+@reboot root node /opt/aurorahome/backend/workers/presence/presence.js >> /var/log/aurorahome/workers.log &
+* * * * * root ps aux | grep -v grep | grep -c "node /opt/aurorahome/backend/workers/presence/presence.js" || node /opt/aurorahome/backend/workers/presence/presence.js >> /var/log/aurorahome/workers.log &

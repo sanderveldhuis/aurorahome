@@ -1,0 +1,2 @@
+@reboot root node /opt/aurorahome/node_modules/glidelite/lib/wsserver/run.js 13003 >> /var/log/aurorahome/websockets.log &
+* * * * * root ps aux | grep -v grep | grep -c "node /opt/aurorahome/node_modules/glidelite/lib/wsserver/run.js 13003" || node /opt/aurorahome/node_modules/glidelite/lib/wsserver/run.js 13003 >> /var/log/aurorahome/websockets.log &
